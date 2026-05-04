@@ -12,41 +12,57 @@ public class MahasiswaService {
   private final Map<String, Mahasiswa> mahasiswaMap = new HashMap<>();
 
   public MahasiswaService() {
-    // Contoh data awal
-    Mahasiswa mahasiswa1 = new Mahasiswa("23110377", "Angga Pratama");
-    Mahasiswa mahasiswa2 = new Mahasiswa("23110031", "Fillah abdul");
+    Mahasiswa m1 = new Mahasiswa("23110377", "Angga Pratama");
+    Mahasiswa m2 = new Mahasiswa("23110008", "Fillah Abdul");
 
-    mahasiswaMap.put(mahasiswa1.getNim(), mahasiswa1);
-    mahasiswaMap.put(mahasiswa2.getNim(), mahasiswa2);
+    mahasiswaMap.put(m1.getNim(), m1);
+    mahasiswaMap.put(m2.getNim(), m2);
   }
 
-  // 1. tampilkan semua
+  // GET ALL
   public List<Mahasiswa> getAll() {
     return new ArrayList<>(mahasiswaMap.values());
   }
 
-  // 2. tampilkan berdasarkan nim
+  // GET BY NIM
   public Mahasiswa getByNim(String nim) {
-    return mahasiswaMap.get(nim);
+    Mahasiswa mhs = mahasiswaMap.get(nim);
+    if (mhs == null) {
+      throw new RuntimeException("Mahasiswa dengan NIM " + nim + " tidak ditemukan");
+    }
+    return mhs;
   }
 
-  // 3. tambah data
+  // ADD
   public Mahasiswa add(Mahasiswa mahasiswa) {
+    if (mahasiswa.getNim() == null || mahasiswa.getNim().isEmpty()) {
+      throw new RuntimeException("NIM tidak boleh kosong");
+    }
+
+    if (mahasiswaMap.containsKey(mahasiswa.getNim())) {
+      throw new RuntimeException("NIM sudah terdaftar");
+    }
+
     mahasiswaMap.put(mahasiswa.getNim(), mahasiswa);
     return mahasiswa;
   }
 
-  // 4. update data
+  // UPDATE
   public Mahasiswa update(String nim, Mahasiswa mahasiswa) {
-    if (mahasiswaMap.containsKey(nim)) {
-      mahasiswaMap.put(nim, mahasiswa);
-      return mahasiswa;
+    if (!mahasiswaMap.containsKey(nim)) {
+      throw new RuntimeException("Data tidak ditemukan");
     }
-    return null;
+
+    mahasiswa.setNim(nim); // sinkronkan URL dengan body
+    mahasiswaMap.put(nim, mahasiswa);
+    return mahasiswa;
   }
 
-  // 5. hapus data
+  // DELETE
   public void delete(String nim) {
+    if (!mahasiswaMap.containsKey(nim)) {
+      throw new RuntimeException("Data tidak ditemukan");
+    }
     mahasiswaMap.remove(nim);
   }
 }
